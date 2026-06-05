@@ -1,0 +1,98 @@
+[
+  {
+    "id": 1,
+    "name": "Ease In",
+    "abbreviation": "ease-in",
+    "category": "Easing",
+    "tags": ["Entry", "Page Transition"],
+    "description": "Starts slow and accelerates toward the end. Objects feel like they have weight gaining momentum.",
+    "css": "animation-timing-function: ease-in;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0.42, 0, 1.0, 1.0);",
+    "curve": [[0,0],[0.42,0],[1,1],[1,1]],
+    "useWhen": "Exiting elements leaving the screen. Avoid for entering UI — it feels sluggish.",
+    "recommendations": ["Exit animations", "Elements leaving viewport", "Dismissals"]
+  },
+  {
+    "id": 2,
+    "name": "Ease Out",
+    "abbreviation": "ease-out",
+    "category": "Easing",
+    "tags": ["Entry", "Page Transition"],
+    "description": "Starts fast and decelerates to a stop. Feels natural and responsive — like catching a ball.",
+    "css": "animation-timing-function: ease-out;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0, 0, 0.58, 1.0);",
+    "curve": [[0,0],[0,0],[0.58,1],[1,1]],
+    "useWhen": "Elements entering the screen. The most natural-feeling easing for UI arrivals.",
+    "recommendations": ["Enter animations", "Dropdowns opening", "Modals appearing", "Cards loading in"]
+  },
+  {
+    "id": 3,
+    "name": "Ease In-Out",
+    "abbreviation": "ease-in-out",
+    "category": "Easing",
+    "tags": ["Page Transition", "Standalone Animation"],
+    "description": "Slow start, fast middle, slow end. Balanced and polished — the workhorse of UI motion.",
+    "css": "animation-timing-function: ease-in-out;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0.42, 0, 0.58, 1.0);",
+    "curve": [[0,0],[0.42,0],[0.58,1],[1,1]],
+    "useWhen": "Page transitions and elements moving from one place to another within the screen.",
+    "recommendations": ["Page transitions", "Sliding panels", "Tab switches", "Carousels"]
+  },
+  {
+    "id": 4,
+    "name": "Linear",
+    "abbreviation": "linear",
+    "category": "Easing",
+    "tags": ["Standalone Animation", "Looping"],
+    "description": "Constant speed with no acceleration or deceleration. Mechanical and robotic — use intentionally.",
+    "css": "animation-timing-function: linear;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0, 0, 1, 1);",
+    "curve": [[0,0],[0,0],[1,1],[1,1]],
+    "useWhen": "Looping animations like spinners or progress bars. Avoid for entrance/exit — feels unnatural.",
+    "recommendations": ["Loading spinners", "Progress bars", "Continuous loops", "Animated SVG strokes"]
+  },
+  {
+    "id": 5,
+    "name": "Spring",
+    "abbreviation": "spring",
+    "category": "Physics-based",
+    "tags": ["Micro-interaction", "Standalone Animation"],
+    "description": "Overshoots the target then bounces back to rest. Playful and tactile — simulates physical spring tension.",
+    "css": "/* CSS approximation */\nanimation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);\n/* Use JS (Framer Motion / GSAP) for true spring */",
+    "curve": [[0,0],[0.34,1.56],[0.64,1],[1,1]],
+    "useWhen": "Micro-interactions that reward user action. Toggles, likes, confirmations, playful UI moments.",
+    "recommendations": ["Toggle switches", "Like / favorite buttons", "Pull-to-refresh", "Playful confirmations"]
+  },
+  {
+    "id": 6,
+    "name": "Anticipation",
+    "abbreviation": "anticipation",
+    "category": "Physics-based",
+    "tags": ["Micro-interaction", "Standalone Animation"],
+    "description": "Dips back before moving forward — like winding up before throwing. Creates a sense of intent and physicality.",
+    "css": "/* Pull back then launch */\nanimation-timing-function: cubic-bezier(0.36, 0, 0.66, -0.56);\n/* Pair with transform: translateX */",
+    "curve": [[0,0],[0.36,0],[0.66,-0.56],[1,1]],
+    "useWhen": "Launching or expanding elements where a physical analogy adds delight. Use sparingly.",
+    "recommendations": ["Character animations", "Game UI", "Hero CTAs", "Onboarding moments"]
+  },
+  {
+    "id": 7,
+    "name": "Stagger",
+    "abbreviation": "stagger",
+    "category": "Choreography",
+    "tags": ["Page Transition", "List Animation"],
+    "description": "Sequential delay applied across a group of elements. Creates a cascade effect that guides the eye.",
+    "css": "/* Apply incrementally per child */\n.item:nth-child(1) { animation-delay: 0ms; }\n.item:nth-child(2) { animation-delay: 60ms; }\n.item:nth-child(3) { animation-delay: 120ms; }",
+    "curve": null,
+    "useWhen": "Lists, grids, and nav menus entering the screen. Keep delays short (40–80ms) to avoid feeling sluggish.",
+    "recommendations": ["Card grids loading", "Nav menus opening", "Search results", "Onboarding steps"]
+  },
+  {
+    "id": 8,
+    "name": "Fade",
+    "abbreviation": "fade",
+    "category": "Opacity",
+    "tags": ["Page Transition", "Entry", "Exit"],
+    "description": "Transitions opacity from 0 to 1 or vice versa. The most invisible, unobtrusive transition available.",
+    "css": "@keyframes fadeIn {\n  from { opacity: 0; }\n  to   { opacity: 1; }\n}\n.element {\n  animation: fadeIn 300ms ease-out forwards;\n}",
+    "curve": null,
+    "useWhen": "Tooltips, overlays, and content swaps where you want a transition without spatial movement.",
+    "recommendations": ["Tooltips", "Overlays", "Tab content swap", "Image galleries"]
+  }
+]

@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="A practical reference of motion design principles and CSS easing functions for product and UX designers." />
+  <meta name="author" content="kenomine.io" />
+  <title>Motion Design Principles · kenomine.io</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #f0ede8; --surface: #ffffff; --border: #e2ddd7; --border-light: #ede9e3;
+      --text: #1a1714; --text-secondary: #6b6560; --text-muted: #9c968f; --accent: #1a1714;
+      --code-bg: #f5f2ef; --code-border: #e5e0d9;
+      --tag-easing-bg: #dbeafe;  --tag-easing-color: #1e40af;
+      --tag-physics-bg: #fef3c7; --tag-physics-color: #92400e;
+      --tag-choreo-bg: #d1fae5;  --tag-choreo-color: #065f46;
+      --tag-opacity-bg: #ede9fe; --tag-opacity-color: #5b21b6;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+      --shadow-hover: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+      --shadow-modal: 0 24px 64px rgba(0,0,0,0.14), 0 8px 24px rgba(0,0,0,0.08);
+      --radius: 12px;
+    }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 80px; }
+
+    /* Header */
+    header { max-width: 1160px; margin: 0 auto; padding: 56px 24px 32px; }
+    header h1 { font-weight: 300; font-size: clamp(2rem,4vw,2.75rem); letter-spacing: -0.02em; line-height: 1.1; margin-bottom: 8px; }
+    header h1 em { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; }
+    header p { color: var(--text-secondary); font-size: 0.9375rem; font-weight: 300; }
+
+    /* Controls */
+    .controls { max-width: 1160px; margin: 0 auto; padding: 0 24px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .search-wrap { flex: 1; min-width: 240px; position: relative; }
+    .search-wrap svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
+    #search { width: 100%; padding: 10px 14px 10px 40px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: var(--text); outline: none; transition: border-color 0.15s; }
+    #search:focus { border-color: var(--accent); }
+    #search::placeholder { color: var(--text-muted); }
+    #sort-select { padding: 10px 36px 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 0.875rem; color: var(--text); outline: none; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; cursor: pointer; }
+    #count-label { font-size: 0.8125rem; color: var(--text-muted); white-space: nowrap; }
+
+    /* Filter pills */
+    .filters { max-width: 1160px; margin: 0 auto; padding: 0 24px 28px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill { padding: 6px 16px; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface); font-size: 0.8125rem; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; }
+    .pill:hover { border-color: var(--accent); color: var(--text); }
+    .pill.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Toolbar */
+    .toolbar { max-width: 1160px; margin: 0 auto; padding: 0 24px 20px; display: flex; justify-content: flex-end; gap: 10px; }
+    .toolbar-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1.5px solid var(--border); border-radius: 8px; background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 0.8125rem; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; }
+    .toolbar-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    /* Grid */
+    .grid { max-width: 1160px; margin: 0 auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; }
+    .empty-state { grid-column: 1/-1; text-align: center; padding: 60px 0; color: var(--text-muted); font-size: 0.9375rem; }
+
+    /* Card */
+    .card { background: var(--surface); border-radius: var(--radius); border: 1.5px solid var(--border-light); padding: 22px 22px 20px; box-shadow: var(--shadow); transition: box-shadow 0.2s, transform 0.2s; display: flex; flex-direction: column; gap: 14px; }
+    .card:hover { box-shadow: var(--shadow-hover); transform: translateY(-1px); }
+    .card-header { display: flex; align-items: flex-start; gap: 10px; }
+    .card-num { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6875rem; font-weight: 500; flex-shrink: 0; margin-top: 2px; }
+    .card-num.cat-easing  { background: var(--tag-easing-bg);  color: var(--tag-easing-color); }
+    .card-num.cat-physics { background: var(--tag-physics-bg); color: var(--tag-physics-color); }
+    .card-num.cat-choreo  { background: var(--tag-choreo-bg);  color: var(--tag-choreo-color); }
+    .card-num.cat-opacity { background: var(--tag-opacity-bg); color: var(--tag-opacity-color); }
+    .card-title-wrap { flex: 1; }
+    .card-title { font-size: 1rem; font-weight: 500; letter-spacing: -0.01em; }
+    .card-abbr { font-weight: 300; color: var(--text-muted); font-size: 0.9375rem; }
+    .card-action-btn { background: none; border: 1.5px solid var(--border); border-radius: 6px; padding: 4px 10px; font-size: 0.75rem; font-family: 'DM Sans', sans-serif; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+    .card-action-btn:hover { border-color: var(--accent); color: var(--text); }
+    .cat-tag { display: inline-block; font-size: 0.625rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase; padding: 3px 8px; border-radius: 4px; }
+    .cat-tag.cat-easing  { background: var(--tag-easing-bg);  color: var(--tag-easing-color); }
+    .cat-tag.cat-physics { background: var(--tag-physics-bg); color: var(--tag-physics-color); }
+    .cat-tag.cat-choreo  { background: var(--tag-choreo-bg);  color: var(--tag-choreo-color); }
+    .cat-tag.cat-opacity { background: var(--tag-opacity-bg); color: var(--tag-opacity-color); }
+    .card-desc { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.55; font-weight: 300; }
+    .graph-wrap { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 8px; padding: 12px; display: flex; align-items: center; gap: 10px; }
+    .graph-label { font-size: 0.6875rem; color: var(--text-muted); font-family: 'DM Mono', monospace; line-height: 1.4; }
+    .anim-preview { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 8px; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+    .anim-track { flex: 1; height: 32px; position: relative; overflow-x: hidden; overflow-y: visible; }
+    .anim-dot { position: absolute; width: 12px; height: 12px; border-radius: 50%; top: 50%; left: 0; transform: translateY(-50%); background: var(--text); }
+    .anim-play-btn { background: none; border: 1.5px solid var(--border); border-radius: 6px; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.15s; flex-shrink: 0; }
+    .anim-play-btn:hover { border-color: var(--accent); }
+    .anim-play-btn svg { color: var(--text-secondary); }
+    .anim-label { font-size: 0.6875rem; color: var(--text-muted); font-family: 'DM Mono', monospace; white-space: nowrap; }
+    .code-block { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 8px; overflow: hidden; }
+    .code-header { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid var(--code-border); }
+    .code-label { font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+    .copy-btn { background: none; border: none; font-size: 0.75rem; font-family: 'DM Sans', sans-serif; color: var(--text-secondary); cursor: pointer; padding: 2px 6px; border-radius: 4px; transition: all 0.15s; display: flex; align-items: center; gap: 4px; }
+    .copy-btn:hover { background: var(--border-light); color: var(--text); }
+    .copy-btn.copied { color: #10b981; }
+    .code-body { padding: 10px 12px; font-family: 'DM Mono', monospace; font-size: 0.75rem; line-height: 1.6; color: var(--text); white-space: pre; overflow-x: auto; }
+    .use-when { font-size: 0.8125rem; color: var(--text-secondary); line-height: 1.5; }
+    .use-when strong { font-weight: 500; color: var(--text); }
+    .recs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .rec-tag { font-size: 0.7rem; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-secondary); }
+    .card-divider { height: 1px; background: var(--border-light); margin: 0 -22px; }
+
+    @keyframes dotSlide {
+      0%   { left: 0; }
+      100% { left: calc(100% - 14px); }
+    }
+    .playing .anim-dot,
+    .playing .modal-anim-dot {
+      animation-fill-mode: both;
+      animation-iteration-count: 1;
+      animation-duration: 1.2s;
+      animation-name: dotSlide;
+    }
+
+    /* Per-field edit controls */
+    .field-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+    .field-row .field-label { margin-bottom: 0; }
+    .field-edit-btn {
+      background: none;
+      border: 1.5px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.6875rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .field-edit-btn:hover { border-color: var(--accent); color: var(--text); }
+    .field-edit-btn.active { border-color: #f59e0b; color: #92400e; background: #fffbeb; }
+    .field-edit-btn.save { border-color: #10b981; color: #065f46; background: #f0fdf4; }
+
+    /* Field content editable state */
+    .field-editable[contenteditable="true"] {
+      outline: none;
+      border: 1.5px dashed #f59e0b;
+      border-radius: 6px;
+      padding: 6px 8px;
+      background: #fffdf9;
+    }
+    .field-editable[contenteditable="true"]:focus {
+      border-color: #d97706;
+      background: #fffef5;
+    }
+
+    /* ══ MODAL ══════════════════════════════════════ */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(20,18,16,0.55); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: center; justify-content: center; padding: 24px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: var(--surface); border-radius: 16px; box-shadow: var(--shadow-modal); width: 100%; max-width: 780px; max-height: 90vh; overflow-y: auto; position: relative; transform: translateY(12px) scale(0.98); transition: transform 0.22s ease; }
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+    .modal-topbar { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px 0; position: sticky; top: 0; background: var(--surface); z-index: 2; border-radius: 16px 16px 0 0; }
+    .modal-mode-label { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .modal-mode-label.edit-mode { color: #92400e; }
+    .modal-topbar-right { display: flex; align-items: center; gap: 8px; }
+    .modal-nav-btn { background: none; border: 1.5px solid var(--border); border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; color: var(--text-secondary); }
+    .modal-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+    .modal-nav-btn:disabled { opacity: 0.3; cursor: default; }
+    .modal-nav-counter { font-size: 0.75rem; color: var(--text-muted); font-family: 'DM Mono', monospace; min-width: 36px; text-align: center; }
+    .modal-close-btn { background: none; border: 1.5px solid var(--border); border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; color: var(--text-secondary); margin-left: 4px; }
+    .modal-close-btn:hover { border-color: var(--text); color: var(--text); }
+
+    .modal-body { padding: 20px 28px 28px; display: flex; flex-direction: column; gap: 18px; }
+    .modal-header { display: flex; align-items: flex-start; gap: 12px; }
+    .modal-num { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 500; flex-shrink: 0; margin-top: 3px; }
+    .modal-num.cat-easing  { background: var(--tag-easing-bg);  color: var(--tag-easing-color); }
+    .modal-num.cat-physics { background: var(--tag-physics-bg); color: var(--tag-physics-color); }
+    .modal-num.cat-choreo  { background: var(--tag-choreo-bg);  color: var(--tag-choreo-color); }
+    .modal-num.cat-opacity { background: var(--tag-opacity-bg); color: var(--tag-opacity-color); }
+    .modal-title { font-size: 1.375rem; font-weight: 500; letter-spacing: -0.02em; line-height: 1.2; }
+    .modal-title-abbr { font-weight: 300; color: var(--text-muted); }
+    .modal-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width:580px) { .modal-two-col { grid-template-columns: 1fr; } }
+    .modal-graph-wrap { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .modal-graph-label { font-size: 0.6875rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.04em; }
+    .modal-anim-wrap { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .modal-anim-label-row { display: flex; align-items: center; justify-content: space-between; }
+    .modal-anim-section-label { font-size: 0.6875rem; color: var(--text-muted); font-family: 'DM Mono', monospace; letter-spacing: 0.04em; }
+    .modal-anim-track { height: 48px; position: relative; overflow-x: hidden; overflow-y: visible; background: var(--surface); border-radius: 6px; border: 1px solid var(--border-light); }
+    .modal-anim-dot { position: absolute; width: 14px; height: 14px; border-radius: 50%; top: 50%; left: 0; transform: translateY(-50%); background: var(--text); }
+    .field-label { font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-family: 'DM Mono', monospace; margin-bottom: 6px; }
+    .modal-desc { font-size: 0.9375rem; color: var(--text-secondary); line-height: 1.6; font-weight: 300; }
+    .modal-use-when { font-size: 0.875rem; color: var(--text-secondary); line-height: 1.55; }
+    .modal-use-when strong { font-weight: 500; color: var(--text); }
+    .modal-code-body { padding: 12px 14px; font-family: 'DM Mono', monospace; font-size: 0.8rem; line-height: 1.65; color: var(--text); white-space: pre; overflow-x: auto; }
+    .modal-divider { height: 1px; background: var(--border-light); margin: 0 -28px; }
+
+    /* Editable fields in edit mode */
+    .editable-field { outline: none; border-radius: 6px; transition: border-color 0.15s, background 0.15s; }
+    .modal-edit-mode .editable-field { background: #fffdf9; border: 1.5px dashed #f59e0b !important; padding: 6px 8px !important; }
+    .modal-edit-mode .editable-field:focus { border-color: #d97706 !important; background: #fffef5 !important; }
+
+    /* Edit hint banner */
+    .edit-hint { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 10px 14px; font-size: 0.8125rem; color: #92400e; display: none; align-items: center; gap: 8px; }
+    .modal-edit-mode .edit-hint { display: flex; }
+
+    /* Modal footer */
+    .modal-footer { display: flex; align-items: center; justify-content: space-between; padding: 16px 28px 20px; border-top: 1px solid var(--border-light); position: sticky; bottom: 0; background: var(--surface); border-radius: 0 0 16px 16px; gap: 12px; }
+    .modal-footer-left { display: flex; gap: 8px; align-items: center; }
+    .modal-footer-right { display: flex; gap: 8px; align-items: center; }
+    .modal-btn { display: flex; align-items: center; gap: 6px; padding: 8px 18px; border-radius: 8px; font-family: 'DM Sans', sans-serif; font-size: 0.8125rem; cursor: pointer; transition: all 0.15s; border: 1.5px solid var(--border); background: none; color: var(--text-secondary); }
+    .modal-btn:hover { border-color: var(--accent); color: var(--text); }
+    .modal-btn.save-btn { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .modal-btn.save-btn:hover { opacity: 0.85; }
+
+    /* ══ Gallery section ══ */
+    .gallery-section { display: flex; flex-direction: column; gap: 12px; }
+    .gallery-header { display: flex; align-items: center; justify-content: space-between; }
+
+    /* Built-in SVG preview — visually prominent */
+    .gallery-builtin { background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 10px; overflow: hidden; }
+    .gallery-builtin-label { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; border-bottom: 1px solid var(--code-border); }
+    .gallery-builtin-tag { font-size: 0.5625rem; text-transform: uppercase; letter-spacing: 0.07em; font-family: 'DM Mono', monospace; background: var(--border); color: var(--text-muted); padding: 2px 7px; border-radius: 3px; }
+    .gallery-builtin-name { font-size: 0.6875rem; font-family: 'DM Mono', monospace; color: var(--text-muted); }
+    .gallery-builtin-svg { display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .gallery-builtin-svg svg { width: 100%; max-width: 320px; height: 80px; display: block; }
+
+    /* Upload hint */
+    .gallery-hint { font-size: 0.75rem; color: var(--text-muted); font-family: 'DM Mono', monospace; }
+
+    /* Upload button (edit mode only) */
+    .gallery-upload-btn { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 0.75rem; font-family: 'DM Sans', sans-serif; color: var(--text-secondary); cursor: pointer; transition: all 0.15s; background: none; }
+    .gallery-upload-btn:hover { border-color: var(--accent); color: var(--text); }
+
+    /* User uploaded grid */
+    .gallery-user-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+    .gallery-item { display: flex; flex-direction: column; gap: 6px; }
+    .gallery-thumb { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--code-bg); border: 1px solid var(--code-border); display: flex; align-items: center; justify-content: center; }
+    .gallery-thumb img { width: 100%; height: 100%; object-fit: contain; }
+    .gallery-delete-btn { position: absolute; top: 5px; right: 5px; width: 22px; height: 22px; border-radius: 50%; background: rgba(20,18,16,0.65); border: none; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; opacity: 0; transition: opacity 0.15s; }
+    .gallery-thumb:hover .gallery-delete-btn { opacity: 1; }
+    .gallery-item-name { font-size: 0.6875rem; color: var(--text-muted); font-family: 'DM Mono', monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  </style>
+</head>
+<body>
+
+<!--Page title-->
+<header>
+  <h1>Motion Design Principles</h1>
+  <p>CSS easing functions and choreography patterns for product designers</p>
+</header>
+<!--Page title-->
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="search" placeholder="Search by name, CSS, use case…" />
+  </div>
+  <select id="sort-select">
+    <option value="original">Original order</option>
+    <option value="az">A – Z</option>
+    <option value="category">By category</option>
+  </select>
+  <span id="count-label"></span>
+</div>
+
+<div class="filters" id="filters"></div>
+
+<div class="toolbar">
+  <button class="toolbar-btn" id="export-btn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Export JSON
+  </button>
+  <button class="toolbar-btn" id="import-btn">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+    Import JSON
+  </button>
+  <input type="file" id="import-file" accept=".json" style="display:none" />
+</div>
+
+<div class="grid" id="grid"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-topbar">
+      <span class="modal-mode-label" id="modal-mode-label">View</span>
+      <div class="modal-topbar-right">
+        <button class="modal-nav-btn" id="modal-prev" title="Previous">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="modal-nav-counter" id="modal-nav-counter">1 / 8</span>
+        <button class="modal-nav-btn" id="modal-next" title="Next">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <button class="modal-close-btn" id="modal-close" title="Close">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <div class="modal-footer-left" id="modal-footer-left"></div>
+      <div class="modal-footer-right" id="modal-footer-right"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────────
+const DEFAULT_DATA = [
+  { id:1, name:"Ease In", abbreviation:"ease-in", category:"Easing", tags:["Entry","Page Transition"],
+    description:"Starts slow and accelerates toward the end. Objects feel like they have weight gaining momentum.",
+    css:"animation-timing-function: ease-in;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0.42, 0, 1.0, 1.0);",
+    curve:[0.42,0,1.0,1.0], useWhen:"Exiting elements leaving the screen. Avoid for entering UI — it feels sluggish.",
+    recommendations:["Exit animations","Elements leaving viewport","Dismissals"] },
+  { id:2, name:"Ease Out", abbreviation:"ease-out", category:"Easing", tags:["Entry","Page Transition"],
+    description:"Starts fast and decelerates to a stop. Feels natural and responsive — like catching a ball.",
+    css:"animation-timing-function: ease-out;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0, 0, 0.58, 1.0);",
+    curve:[0,0,0.58,1.0], useWhen:"Elements entering the screen. The most natural-feeling easing for UI arrivals.",
+    recommendations:["Enter animations","Dropdowns opening","Modals appearing","Cards loading in"] },
+  { id:3, name:"Ease In-Out", abbreviation:"ease-in-out", category:"Easing", tags:["Page Transition","Standalone Animation"],
+    description:"Slow start, fast middle, slow end. Balanced and polished — the workhorse of UI motion.",
+    css:"animation-timing-function: ease-in-out;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0.42, 0, 0.58, 1.0);",
+    curve:[0.42,0,0.58,1.0], useWhen:"Page transitions and elements moving from one place to another within the screen.",
+    recommendations:["Page transitions","Sliding panels","Tab switches","Carousels"] },
+  { id:4, name:"Linear", abbreviation:"linear", category:"Easing", tags:["Standalone Animation","Looping"],
+    description:"Constant speed with no acceleration or deceleration. Mechanical and robotic — use intentionally.",
+    css:"animation-timing-function: linear;\n/* or cubic-bezier */\nanimation-timing-function: cubic-bezier(0, 0, 1, 1);",
+    curve:[0,0,1,1], useWhen:"Looping animations like spinners or progress bars. Avoid for entrance/exit — feels unnatural.",
+    recommendations:["Loading spinners","Progress bars","Continuous loops","Animated SVG strokes"] },
+  { id:5, name:"Spring", abbreviation:"spring", category:"Physics-based", tags:["Micro-interaction","Standalone Animation"],
+    description:"Overshoots the target then bounces back to rest. Playful and tactile — simulates physical spring tension.",
+    css:"/* CSS approximation */\nanimation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1);\n/* Use JS (Framer Motion / GSAP) for true spring */",
+    curve:[0.34,1.56,0.64,1], useWhen:"Micro-interactions that reward user action. Toggles, likes, confirmations, playful UI moments.",
+    recommendations:["Toggle switches","Like / favorite buttons","Pull-to-refresh","Playful confirmations"] },
+  { id:6, name:"Anticipation", abbreviation:"anticipation", category:"Physics-based", tags:["Micro-interaction","Standalone Animation"],
+    description:"Dips back before moving forward — like winding up before throwing. Creates a sense of intent and physicality.",
+    css:"/* Pull back then launch */\nanimation-timing-function: cubic-bezier(0.36, 0, 0.66, -0.56);\n/* Pair with transform: translateX */",
+    curve:[0.36,0,0.66,-0.56], useWhen:"Launching or expanding elements where a physical analogy adds delight. Use sparingly.",
+    recommendations:["Character animations","Game UI","Hero CTAs","Onboarding moments"] },
+  { id:7, name:"Stagger", abbreviation:"stagger", category:"Choreography", tags:["Page Transition","List Animation"],
+    description:"Sequential delay applied across a group of elements. Creates a cascade effect that guides the eye.",
+    css:"/* Apply incrementally per child */\n.item:nth-child(1) { animation-delay: 0ms; }\n.item:nth-child(2) { animation-delay: 60ms; }\n.item:nth-child(3) { animation-delay: 120ms; }",
+    curve:null, useWhen:"Lists, grids, and nav menus entering the screen. Keep delays short (40–80ms) to avoid sluggishness.",
+    recommendations:["Card grids loading","Nav menus opening","Search results","Onboarding steps"] },
+  { id:8, name:"Fade", abbreviation:"fade", category:"Opacity", tags:["Page Transition","Entry","Exit"],
+    description:"Transitions opacity from 0 to 1 or vice versa. The most invisible, unobtrusive transition available.",
+    css:"@keyframes fadeIn {\n  from { opacity: 0; }\n  to   { opacity: 1; }\n}\n.element {\n  animation: fadeIn 300ms ease-out forwards;\n}",
+    curve:null, useWhen:"Tooltips, overlays, and content swaps where you want a transition without spatial movement.",
+    recommendations:["Tooltips","Overlays","Tab content swap","Image galleries"] }
+];
+
+// ── Built-in SVG animations ──────────────────────────────────────────
+const BUILTIN_SVGS = {
+  1: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <line x1="16" y1="40" x2="304" y2="40" stroke="#e2ddd7" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle r="10" fill="#1a1714" opacity="0.9">
+      <animateMotion dur="2s" repeatCount="indefinite" calcMode="spline"
+        keyTimes="0;1" keySplines="0.42 0 1 1" path="M16,0 L288,0"/>
+    </circle>
+  </svg>`,
+  2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <line x1="16" y1="40" x2="304" y2="40" stroke="#e2ddd7" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle r="10" fill="#1a1714" opacity="0.9">
+      <animateMotion dur="2s" repeatCount="indefinite" calcMode="spline"
+        keyTimes="0;1" keySplines="0 0 0.58 1" path="M16,0 L288,0"/>
+    </circle>
+  </svg>`,
+  3: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <line x1="16" y1="40" x2="304" y2="40" stroke="#e2ddd7" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle cx="16" cy="40" r="10" fill="#1a1714" opacity="0.9">
+      <animate attributeName="cx" values="16;304;16" dur="2.8s" repeatCount="indefinite"
+        calcMode="spline" keyTimes="0;0.5;1" keySplines="0.42 0 0.58 1;0.42 0 0.58 1"/>
+    </circle>
+  </svg>`,
+  4: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <line x1="16" y1="40" x2="304" y2="40" stroke="#e2ddd7" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle r="10" fill="#1a1714" opacity="0.9">
+      <animateMotion dur="1.8s" repeatCount="indefinite" calcMode="linear" path="M16,0 L288,0"/>
+    </circle>
+  </svg>`,
+  5: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <line x1="16" y1="40" x2="304" y2="40" stroke="#e2ddd7" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle cx="16" cy="40" r="10" fill="#1a1714" opacity="0.9">
+      <animate attributeName="cx" dur="2.2s" repeatCount="indefinite"
+        values="16;330;292;310;300;304;300"
+        keyTimes="0;0.42;0.58;0.7;0.8;0.9;1"
+        calcMode="spline"
+        keySplines="0.34 1.56 0.64 1;0.3 0 0.7 1;0.3 0 0.7 1;0.3 0 0.7 1;0.3 0 0.7 1;0.3 0 0.7 1"/>
+    </circle>
+  </svg>`,
+  6: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <line x1="16" y1="40" x2="304" y2="40" stroke="#e2ddd7" stroke-width="1.5" stroke-dasharray="4,4"/>
+    <circle cx="60" cy="40" r="10" fill="#1a1714" opacity="0.9">
+      <animate attributeName="cx" dur="2.4s" repeatCount="indefinite"
+        values="60;30;304;304;60"
+        keyTimes="0;0.18;0.5;0.72;1"
+        calcMode="spline"
+        keySplines="0.4 0 0.6 1;0.34 0 0.58 1;0 0 1 1;0.42 0 0.58 1"/>
+    </circle>
+  </svg>`,
+  7: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <circle cx="80" cy="40" r="10" fill="#1a1714">
+      <animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;0.05;0.22;0.75;0.95" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="66;66;40;40;66" keyTimes="0;0.05;0.22;0.75;0.95" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0 0 0.58 1;0 0 1 1;0 0 0.58 1"/>
+    </circle>
+    <circle cx="160" cy="40" r="10" fill="#1a1714">
+      <animate attributeName="opacity" values="0;0;0;1;1;0" keyTimes="0;0.12;0.17;0.34;0.75;0.95" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="66;66;66;40;40;66" keyTimes="0;0.12;0.17;0.34;0.75;0.95" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 0.58 1;0 0 1 1;0 0 0.58 1"/>
+    </circle>
+    <circle cx="240" cy="40" r="10" fill="#1a1714">
+      <animate attributeName="opacity" values="0;0;0;0;1;1;0" keyTimes="0;0.2;0.24;0.29;0.46;0.75;0.95" dur="2.2s" repeatCount="indefinite"/>
+      <animate attributeName="cy" values="66;66;66;66;40;40;66" keyTimes="0;0.2;0.24;0.29;0.46;0.75;0.95" dur="2.2s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;0 0 1 1;0 0 1 1;0 0 0.58 1;0 0 1 1;0 0 0.58 1"/>
+    </circle>
+  </svg>`,
+  8: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" style="width:100%;height:80px">
+    <rect x="90" y="18" width="140" height="44" rx="8" fill="#1a1714">
+      <animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.28;0.6;0.82;1" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 0.58 1;0 0 1 1;0.42 0 1 1;0 0 1 1"/>
+    </rect>
+    <text x="160" y="44" text-anchor="middle" font-family="sans-serif" font-size="12" fill="white" font-weight="400">fade</text>
+    <animate xlink:href="text" attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.28;0.6;0.82;1" dur="2.4s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 0.58 1;0 0 1 1;0.42 0 1 1;0 0 1 1"/>
+  </svg>`
+};
+
+const BUILTIN_NAMES = {
+  1:'ease-in-demo.svg', 2:'ease-out-demo.svg', 3:'ease-in-out-demo.svg',
+  4:'linear-demo.svg', 5:'spring-demo.svg', 6:'anticipation-demo.svg',
+  7:'stagger-demo.svg', 8:'fade-demo.svg'
+};
+
+// ── State ──────────────────────────────────────────────────────────────
+let motionData = JSON.parse(localStorage.getItem('motionData') || 'null') || DEFAULT_DATA;
+let activeFilter = 'All', searchQuery = '', sortOrder = 'original';
+let modalOpen = false, modalItemId = null;
+let renderedList = [];
+
+function saveData() { localStorage.setItem('motionData', JSON.stringify(motionData)); }
+
+// ── Media storage ──────────────────────────────────────────────────────
+function getMedia(id) { try { return JSON.parse(localStorage.getItem('motionMedia_'+id)||'[]'); } catch { return []; } }
+function addMedia(id, f) { const m=getMedia(id); m.push({id:Date.now(),name:f.name,type:f.type,src:f.src}); localStorage.setItem('motionMedia_'+id,JSON.stringify(m)); }
+function delMedia(id, mid) { localStorage.setItem('motionMedia_'+id, JSON.stringify(getMedia(id).filter(m=>m.id!==mid))); }
+
+// ── Canvas drawing ─────────────────────────────────────────────────────
+function drawCurve(canvas, p1x, p1y, p2x, p2y) {
+  const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height, PAD=10;
+  const iW=W-PAD*2, iH=H-PAD*2;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle='#e5e0d9'; ctx.lineWidth=1;
+  [0.25,0.5,0.75].forEach(t=>{
+    ctx.beginPath(); ctx.moveTo(PAD+t*iW,PAD); ctx.lineTo(PAD+t*iW,PAD+iH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(PAD,PAD+t*iH); ctx.lineTo(PAD+iW,PAD+t*iH); ctx.stroke();
+  });
+  ctx.strokeStyle='#ddd8d0'; ctx.setLineDash([3,3]);
+  ctx.beginPath(); ctx.moveTo(PAD,PAD+iH); ctx.lineTo(PAD+iW,PAD); ctx.stroke(); ctx.setLineDash([]);
+  const cx1=PAD+p1x*iW, cy1=PAD+iH-p1y*iH, cx2=PAD+p2x*iW, cy2=PAD+iH-p2y*iH;
+  const sx=PAD, sy=PAD+iH, ex=PAD+iW, ey=PAD;
+  ctx.strokeStyle='#c5bfb8'; ctx.lineWidth=1; ctx.setLineDash([2,2]);
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(cx1,cy1); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(cx2,cy2); ctx.stroke(); ctx.setLineDash([]);
+  [[cx1,cy1],[cx2,cy2]].forEach(([x,y])=>{ ctx.beginPath(); ctx.arc(x,y,3,0,Math.PI*2); ctx.fillStyle='#9c968f'; ctx.fill(); });
+  ctx.strokeStyle='#1a1714'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(sx,sy); ctx.bezierCurveTo(cx1,cy1,cx2,cy2,ex,ey); ctx.stroke();
+  [[sx,sy],[ex,ey]].forEach(([x,y])=>{ ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fillStyle='#1a1714'; ctx.fill(); });
+}
+function drawStagger(canvas) {
+  const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height, PAD=10;
+  ctx.clearRect(0,0,W,H);
+  ['#1a1714','#6b6560','#9c968f'].forEach((col,i)=>{ ctx.fillStyle=col; ctx.fillRect(PAD+i*0.22*(W-PAD*2), PAD+(H-PAD*2)*0.15, (W-PAD*2)*0.18, (H-PAD*2)*0.7); });
+}
+function drawFade(canvas) {
+  const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height, PAD=10;
+  ctx.clearRect(0,0,W,H);
+  const g=ctx.createLinearGradient(PAD,0,W-PAD,0);
+  g.addColorStop(0,'rgba(26,23,20,0)'); g.addColorStop(1,'rgba(26,23,20,1)');
+  ctx.fillStyle=g; ctx.fillRect(PAD,PAD,W-PAD*2,H-PAD*2);
+}
+function applyGraph(canvas, item) {
+  if (item.curve && item.category!=='Choreography' && item.category!=='Opacity') drawCurve(canvas,...item.curve);
+  else if (item.category==='Choreography') drawStagger(canvas);
+  else drawFade(canvas);
+}
+
+function playAnim(track, dot, item) {
+  const tf = item.curve ? `cubic-bezier(${item.curve.join(',')})` : (item.abbreviation==='linear'?'linear':'ease-out');
+  dot.style.animationTimingFunction = tf;
+  track.classList.remove('playing'); void track.offsetWidth; track.classList.add('playing');
+  track.addEventListener('animationend', ()=>track.classList.remove('playing'), {once:true});
+}
+
+const catClass = { 'Easing':'cat-easing','Physics-based':'cat-physics','Choreography':'cat-choreo','Opacity':'cat-opacity' };
+
+function copyCSS(btn, css) {
+  navigator.clipboard.writeText(css).then(()=>{
+    const orig=btn.innerHTML;
+    btn.innerHTML=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied`;
+    btn.classList.add('copied');
+    setTimeout(()=>{ btn.innerHTML=orig; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+// ── Build grid card ────────────────────────────────────────────────────
+function buildCard(item, index) {
+  const cc = catClass[item.category]||'cat-easing';
+  const card = document.createElement('div');
+  card.className='card'; card.dataset.id=item.id;
+  card.innerHTML=`
+    <div class="card-header">
+      <div class="card-num ${cc}">${index+1}</div>
+      <div class="card-title-wrap">
+        <div class="card-title">${item.name} <span class="card-abbr">· ${item.abbreviation}</span></div>
+      </div>
+      <button class="card-action-btn details-btn">Details</button>
+    </div>
+    <div><span class="cat-tag ${cc}">${item.category}</span></div>
+    <div class="card-desc">${item.description}</div>
+    <div class="graph-wrap">
+      <canvas width="90" height="70"></canvas>
+      <div class="graph-label">Timing<br>curve</div>
+    </div>
+    <div class="anim-preview">
+      <div class="anim-track"><div class="anim-dot"></div></div>
+      <div class="anim-label">${item.abbreviation}</div>
+      <button class="anim-play-btn" title="Play">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </button>
+    </div>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-label">CSS</span>
+        <button class="copy-btn"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy</button>
+      </div>
+      <div class="code-body">${item.css}</div>
+    </div>
+    <div class="card-divider"></div>
+    <div class="use-when"><strong>Use when:</strong> ${item.useWhen}</div>
+    <div class="recs">${item.recommendations.map(r=>`<span class="rec-tag">${r}</span>`).join('')}</div>`;
+  applyGraph(card.querySelector('canvas'), item);
+  card.querySelector('.anim-play-btn').addEventListener('click', ()=>playAnim(card.querySelector('.anim-track'), card.querySelector('.anim-dot'), item));
+  card.querySelector('.copy-btn').addEventListener('click', e=>copyCSS(e.currentTarget, item.css));
+  card.querySelector('.details-btn').addEventListener('click', ()=>openModal(item.id));
+  return card;
+}
+
+// ── Render grid ────────────────────────────────────────────────────────
+function render() {
+  const grid=document.getElementById('grid'); grid.innerHTML='';
+  let data=[...motionData];
+  if (activeFilter!=='All') data=data.filter(d=>d.category===activeFilter);
+  if (searchQuery) {
+    const q=searchQuery.toLowerCase();
+    data=data.filter(d=>d.name.toLowerCase().includes(q)||d.abbreviation.toLowerCase().includes(q)||d.description.toLowerCase().includes(q)||d.useWhen.toLowerCase().includes(q)||d.recommendations.some(r=>r.toLowerCase().includes(q)));
+  }
+  if (sortOrder==='az') data.sort((a,b)=>a.name.localeCompare(b.name));
+  else if (sortOrder==='category') data.sort((a,b)=>a.category.localeCompare(b.category));
+  renderedList=data;
+  document.getElementById('count-label').textContent=`${data.length} of ${motionData.length} principles`;
+  if (!data.length) { grid.innerHTML='<div class="empty-state">No principles match your search.</div>'; return; }
+  data.forEach((item,i)=>grid.appendChild(buildCard(item,i)));
+}
+
+// ── Modal ──────────────────────────────────────────────────────────────
+function openModal(itemId) {
+  modalItemId=itemId;
+  renderModal();
+  document.getElementById('modal-overlay').classList.add('open');
+  modalOpen=true; document.body.style.overflow='hidden';
+}
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  modalOpen=false; document.body.style.overflow='';
+  setTimeout(()=>{ document.getElementById('modal').scrollTop=0; }, 250);
+}
+
+function renderUserGallery(itemId, isEdit) {
+  const media=getMedia(itemId);
+  if (!media.length && !isEdit) return '';
+  const items = media.map(m=>`
+    <div class="gallery-item" data-media-id="${m.id}">
+      <div class="gallery-thumb">
+        <img src="${m.src}" alt="${m.name}" />
+        ${isEdit?`<button class="gallery-delete-btn" data-id="${m.id}">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>`:''}
+      </div>
+      <div class="gallery-item-name">${m.name}</div>
+    </div>`).join('');
+  return items ? `<div class="gallery-user-grid" id="user-gallery-${itemId}">${items}</div>` : '';
+}
+
+function renderModal() {
+  const item=motionData.find(d=>d.id===modalItemId);
+  if (!item) return;
+  const cc=catClass[item.category]||'cat-easing';
+  const gi=motionData.findIndex(d=>d.id===modalItemId);
+  const total=motionData.length;
+
+  document.getElementById('modal-mode-label').textContent='Details';
+  document.getElementById('modal-mode-label').className='modal-mode-label';
+  document.getElementById('modal-nav-counter').textContent=`${gi+1} / ${total}`;
+  document.getElementById('modal-prev').disabled=gi===0;
+  document.getElementById('modal-next').disabled=gi===total-1;
+
+  const body=document.getElementById('modal-body');
+  body.className='modal-body';
+  body.innerHTML=`
+    <div class="modal-header">
+      <div class="modal-num ${cc}">${gi+1}</div>
+      <div>
+        <div class="modal-title">${item.name} <span class="modal-title-abbr">· ${item.abbreviation}</span></div>
+        <div style="margin-top:6px"><span class="cat-tag ${cc}">${item.category}</span></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="field-row">
+        <div class="field-label">Description</div>
+        <button class="field-edit-btn" data-target="desc-field">Edit</button>
+      </div>
+      <div class="modal-desc field-editable" id="desc-field">${item.description}</div>
+    </div>
+
+    <div class="modal-two-col">
+      <div class="modal-graph-wrap">
+        <div class="modal-graph-label">Timing curve</div>
+        <canvas width="160" height="120"></canvas>
+      </div>
+      <div class="modal-anim-wrap">
+        <div class="modal-anim-label-row">
+          <span class="modal-anim-section-label">Animation preview</span>
+          <button class="anim-play-btn">
+            <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          </button>
+        </div>
+        <div class="modal-anim-track"><div class="modal-anim-dot"></div></div>
+        <div class="anim-label" style="font-size:0.6875rem;color:var(--text-muted);font-family:'DM Mono',monospace">${item.abbreviation}</div>
+      </div>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header">
+        <div class="field-row" style="flex:1;margin-bottom:0">
+          <span class="code-label">CSS</span>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="copy-btn modal-css-copy">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copy
+            </button>
+            <button class="field-edit-btn" data-target="css-field">Edit</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-code-body field-editable" id="css-field">${item.css}</div>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <div>
+      <div class="field-row">
+        <div class="field-label">Use when</div>
+        <button class="field-edit-btn" data-target="usewhen-field">Edit</button>
+      </div>
+      <div class="modal-use-when field-editable" id="usewhen-field">${item.useWhen}</div>
+    </div>
+
+    <div>
+      <div class="field-label">Recommended for</div>
+      <div class="recs">${item.recommendations.map(r=>`<span class="rec-tag">${r}</span>`).join('')}</div>
+    </div>
+
+    <div class="modal-divider"></div>
+
+    <div class="gallery-section">
+      <div class="gallery-header">
+        <div class="field-label" style="margin-bottom:0">Animation examples</div>
+        <label class="gallery-upload-btn">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add file
+          <input type="file" accept="image/gif,image/svg+xml" multiple style="display:none" id="gallery-file-input"/>
+        </label>
+      </div>
+      <div class="gallery-hint">GIF or SVG · max 1.5 MB per file</div>
+      <div class="gallery-builtin">
+        <div class="gallery-builtin-label">
+          <span class="gallery-builtin-name">${BUILTIN_NAMES[item.id]||'demo.svg'}</span>
+          <span class="gallery-builtin-tag">Built-in</span>
+        </div>
+        <div class="gallery-builtin-svg">${BUILTIN_SVGS[item.id]||''}</div>
+      </div>
+      ${renderUserGallery(item.id, true)}
+    </div>
+  `;
+
+  applyGraph(body.querySelector('canvas'), item);
+  const track=body.querySelector('.modal-anim-track');
+  const dot=body.querySelector('.modal-anim-dot');
+  body.querySelector('.anim-play-btn').addEventListener('click', ()=>playAnim(track, dot, item));
+  body.querySelector('.modal-css-copy').addEventListener('click', e=>copyCSS(e.currentTarget, item.css));
+
+  // Per-field edit/save logic
+  body.querySelectorAll('.field-edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const field = document.getElementById(targetId);
+      const isEditing = field.contentEditable === 'true';
+
+      if (!isEditing) {
+        // Enter edit mode for this field
+        field.contentEditable = 'true';
+        field.focus();
+        // Move cursor to end
+        const range = document.createRange();
+        range.selectNodeContents(field);
+        range.collapse(false);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        btn.textContent = 'Save';
+        btn.classList.add('save');
+      } else {
+        // Save this field
+        field.contentEditable = 'false';
+        btn.textContent = 'Edit';
+        btn.classList.remove('save');
+        // Persist
+        const idx = motionData.findIndex(d => d.id === modalItemId);
+        if (idx !== -1) {
+          if (targetId === 'desc-field')    motionData[idx].description = field.innerText.trim();
+          if (targetId === 'css-field')     motionData[idx].css = field.innerText.trim();
+          if (targetId === 'usewhen-field') motionData[idx].useWhen = field.innerText.trim();
+          saveData();
+          render();
+        }
+      }
+    });
+  });
+
+  // File upload
+  const fileInput=body.querySelector('#gallery-file-input');
+  if (fileInput) {
+    fileInput.addEventListener('change', e=>{
+      const MAX=1.5*1024*1024;
+      Array.from(e.target.files).forEach(file=>{
+        if (file.size>MAX) { alert(`"${file.name}" is ${(file.size/1024/1024).toFixed(1)} MB — max is 1.5 MB.`); return; }
+        const reader=new FileReader();
+        reader.onload=evt=>{
+          addMedia(item.id, {name:file.name, type:file.type, src:evt.target.result});
+          const existing=body.querySelector('.gallery-user-grid');
+          const gallerySection=body.querySelector('.gallery-section');
+          if (existing) existing.remove();
+          const newHtml=renderUserGallery(item.id, true);
+          if (newHtml) gallerySection.insertAdjacentHTML('beforeend', newHtml);
+          bindDeleteBtns(item.id);
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value='';
+    });
+  }
+
+  bindDeleteBtns(item.id);
+
+  // Footer — empty, no global actions needed
+  document.getElementById('modal-footer-left').innerHTML='';
+  document.getElementById('modal-footer-right').innerHTML='';
+}
+
+function bindDeleteBtns(itemId) {
+  const body=document.getElementById('modal-body');
+  body.querySelectorAll('.gallery-delete-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      delMedia(itemId, parseInt(btn.dataset.id,10));
+      const existing=body.querySelector('.gallery-user-grid');
+      if (existing) existing.remove();
+      const newHtml=renderUserGallery(itemId, true);
+      if (newHtml) body.querySelector('.gallery-section').insertAdjacentHTML('beforeend', newHtml);
+      bindDeleteBtns(itemId);
+    });
+  });
+}
+
+function navigateModal(dir) {
+  const idx=motionData.findIndex(d=>d.id===modalItemId);
+  const next=motionData[idx+dir];
+  if (!next) return;
+  modalItemId=next.id;
+  document.getElementById('modal').scrollTop=0;
+  renderModal();
+}
+
+document.getElementById('modal-prev').addEventListener('click', ()=>navigateModal(-1));
+document.getElementById('modal-next').addEventListener('click', ()=>navigateModal(1));
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', e=>{ if (e.target===e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e=>{
+  if (!modalOpen) return;
+  if (e.key==='Escape') closeModal();
+  if (e.key==='ArrowLeft') navigateModal(-1);
+  if (e.key==='ArrowRight') navigateModal(1);
+});
+
+// ── Filters / search / sort ────────────────────────────────────────────
+function buildFilters() {
+  const cats=['All',...new Set(motionData.map(d=>d.category))];
+  const container=document.getElementById('filters'); container.innerHTML='';
+  cats.forEach(cat=>{
+    const btn=document.createElement('button');
+    btn.className='pill'+(cat===activeFilter?' active':''); btn.textContent=cat;
+    btn.addEventListener('click', ()=>{ activeFilter=cat; container.querySelectorAll('.pill').forEach(p=>p.classList.remove('active')); btn.classList.add('active'); render(); });
+    container.appendChild(btn);
+  });
+}
+document.getElementById('search').addEventListener('input', e=>{ searchQuery=e.target.value; render(); });
+document.getElementById('sort-select').addEventListener('change', e=>{ sortOrder=e.target.value; render(); });
+document.getElementById('export-btn').addEventListener('click', ()=>{
+  const blob=new Blob([JSON.stringify(motionData,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob); const a=document.createElement('a');
+  a.href=url; a.download='motion-principles.json'; a.click(); URL.revokeObjectURL(url);
+});
+document.getElementById('import-btn').addEventListener('click', ()=>document.getElementById('import-file').click());
+document.getElementById('import-file').addEventListener('change', e=>{
+  const file=e.target.files[0]; if (!file) return;
+  const reader=new FileReader();
+  reader.onload=evt=>{ try { const d=JSON.parse(evt.target.result); if (!Array.isArray(d)) throw 0; motionData=d; saveData(); buildFilters(); render(); } catch { alert('Invalid JSON.'); } };
+  reader.readAsText(file); e.target.value='';
+});
+
+buildFilters();
+render();
+</script>
+</body>
+</html>
